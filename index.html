@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdsPower Creator v3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg:     #06060c;
+  --bg2:    #0c0c16;
+  --bg3:    #111120;
+  --bg4:    #171728;
+  --bg5:    #1d1d32;
+  --border: #222238;
+  --border2:#2e2e4a;
+  --border3:#3a3a5c;
+  --acc:    #8b7fff;
+  --acc2:   #b8b0ff;
+  --green:  #00e5a0;
+  --amber:  #f5a623;
+  --red:    #ff4d6a;
+  --blue:   #3d9eff;
+  --pink:   #ff6eb4;
+  --cyan:   #00d4e5;
+  --text:   #ddddf5;
+  --text2:  #7878a0;
+  --text3:  #3e3e5a;
+  --mono:   'JetBrains Mono', monospace;
+  --sans:   'Syne', sans-serif;
+  --r:      8px;
+  --r2:     12px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:12px;
+  overflow:hidden;
+}
+
+/* mesh bg */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% -10%, rgba(139,127,255,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 90% 110%, rgba(0,229,160,.05) 0%, transparent 50%),
+    radial-gradient(ellipse 30% 30% at 50% 50%, rgba(61,158,255,.03) 0%, transparent 60%);
+}
+
+.app { position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; }
+
+/* ══ TOPBAR ══════════════════════════════════════════════ */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 20px; flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  background:rgba(6,6,12,.97);
+}
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-icon {
+  width:26px; height:26px; border-radius:6px;
+  background:linear-gradient(135deg,#8b7fff,#b8b0ff);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--sans); font-size:10px; font-weight:800; color:#fff;
+}
+.brand-name { font-family:var(--sans); font-size:14px; font-weight:700; letter-spacing:-.02em; }
+.brand-name b { color:var(--acc); font-weight:800; }
+.brand-v { font-size:9px; color:var(--text3); margin-left:3px; background:var(--bg5); padding:1px 5px; border-radius:3px; border:1px solid var(--border2); }
+
+.topbar-pills { display:flex; gap:8px; }
+.tpill {
+  display:flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:20px; font-size:10px; font-weight:500;
+  border:1px solid var(--border); background:var(--bg3); cursor:pointer;
+  color:var(--text2); transition:all .15s;
+}
+.tpill:hover { border-color:var(--border3); color:var(--text); }
+.tpill .dot { width:5px; height:5px; border-radius:50%; background:var(--text3); }
+.tpill .dot.ok { background:var(--green); box-shadow:0 0 5px var(--green); animation:blink 2s infinite; }
+.tpill .dot.err { background:var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ══ BODY ════════════════════════════════════════════════ */
+.body { flex:1; display:flex; overflow:hidden; }
+
+/* ══ LEFT PANEL ═════════════════════════════════════════ */
+.lpanel {
+  width:300px; flex-shrink:0;
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  background:var(--bg2); overflow:hidden;
+}
+
+.lpanel-scroll { flex:1; overflow-y:auto; }
+.lpanel-scroll::-webkit-scrollbar { width:3px; }
+.lpanel-scroll::-webkit-scrollbar-thumb { background:var(--border2); }
+
+.section { border-bottom:1px solid var(--border); }
+.section-hd {
+  padding:9px 14px;
+  font-size:9px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--text3);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.section-hd-action {
+  color:var(--acc); font-size:9px; cursor:pointer; font-weight:500;
+  padding:2px 6px; border-radius:4px; background:rgba(139,127,255,.1);
+  border:1px solid rgba(139,127,255,.2); transition:all .15s;
+}
+.section-hd-action:hover { background:rgba(139,127,255,.2); }
+
+/* settings */
+.settings { padding:10px 14px; display:flex; flex-direction:column; gap:8px; }
+.f { display:flex; flex-direction:column; gap:3px; }
+.f label { font-size:9px; color:var(--text3); letter-spacing:.06em; text-transform:uppercase; }
+.f input {
+  background:var(--bg4); border:1px solid var(--border);
+  color:var(--text); font-family:var(--mono); font-size:11px;
+  padding:5px 9px; border-radius:var(--r); outline:none; width:100%;
+  transition:border-color .2s;
+}
+.f input:focus { border-color:var(--acc); }
+.f2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+
+/* actions */
+.actions { padding:10px 14px; display:flex; flex-direction:column; gap:7px; }
+.btn-main {
+  padding:10px; border-radius:var(--r);
+  background:linear-gradient(135deg,#8b7fff,#a89dff);
+  color:#fff; font-family:var(--sans); font-size:13px; font-weight:700;
+  border:none; cursor:pointer; width:100%;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:all .2s; letter-spacing:-.01em;
+}
+.btn-main:hover { transform:translateY(-1px); box-shadow:0 6px 24px rgba(139,127,255,.4); }
+.btn-main:disabled { background:var(--bg5); color:var(--text3); cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-row { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.btn {
+  padding:6px 10px; border-radius:var(--r);
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  border:1px solid var(--border); background:var(--bg4);
+  color:var(--text2); cursor:pointer; transition:all .15s; text-align:center;
+  letter-spacing:.03em; text-transform:uppercase;
+}
+.btn:hover { border-color:var(--border2); color:var(--text); background:var(--bg5); }
+.btn.red { border-color:rgba(255,77,106,.3); color:var(--red); background:rgba(255,77,106,.07); }
+.btn.red:hover { background:rgba(255,77,106,.14); }
+.btn.green { border-color:rgba(0,229,160,.3); color:var(--green); background:rgba(0,229,160,.07); }
+.btn.green:hover { background:rgba(0,229,160,.14); }
+
+/* field presence indicator */
+.fields-detected {
+  padding:10px 14px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.field-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:5px 9px; border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--bg4);
+  transition:all .2s;
+}
+.field-row.present { border-color:rgba(0,229,160,.25); background:rgba(0,229,160,.06); }
+.field-row.absent  { border-color:var(--border); opacity:.5; }
+.field-row.optional-present { border-color:rgba(139,127,255,.25); background:rgba(139,127,255,.06); }
+
+.field-name { font-size:10px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.field-col  { font-size:9px; color:var(--text3); }
+.ficon { font-size:11px; }
+
+.field-badge {
+  font-size:9px; padding:1px 7px; border-radius:10px; font-weight:600;
+}
+.field-badge.yes { background:rgba(0,229,160,.15); color:var(--green); }
+.field-badge.no  { background:var(--bg5); color:var(--text3); }
+.field-badge.optional { background:rgba(139,127,255,.15); color:var(--acc2); }
+
+/* stats */
+.stats-grid { padding:10px 14px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.sc { padding:8px 6px; border-radius:var(--r); background:var(--bg4); border:1px solid var(--border); text-align:center; }
+.sc-n { font-family:var(--sans); font-size:18px; font-weight:700; line-height:1; }
+.sc-l { font-size:8px; color:var(--text3); letter-spacing:.08em; text-transform:uppercase; margin-top:3px; }
+
+/* log */
+.log-wrap { display:flex; flex-direction:column; border-top:1px solid var(--border); }
+.log-inner { height:120px; overflow-y:auto; padding:6px 12px; }
+.log-inner::-webkit-scrollbar { width:3px; }
+.log-inner::-webkit-scrollbar-thumb { background:var(--border2); }
+.ll { display:flex; gap:8px; line-height:1.9; font-size:10px; }
+.lt { color:var(--text3); flex-shrink:0; }
+.lm { }
+.ll.ok .lm  { color:var(--green); }
+.ll.err .lm { color:var(--red); }
+.ll.inf .lm { color:var(--blue); }
+.ll.wrn .lm { color:var(--amber); }
+.ll.ai  .lm { color:var(--acc2); }
+.ll.cyan .lm { color:var(--cyan); }
+
+/* ══ RIGHT CONTENT ═══════════════════════════════════════ */
+.rcontent { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* progress */
+.prog-bar { height:2px; background:var(--border); flex-shrink:0; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--acc),var(--green),var(--cyan)); transition:width .4s; width:0%; }
+
+/* tabs */
+.tabs {
+  display:flex; border-bottom:1px solid var(--border);
+  background:var(--bg2); flex-shrink:0;
+}
+.tab {
+  padding:9px 18px; font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--text3); cursor:pointer; border-bottom:2px solid transparent;
+  transition:all .15s; display:flex; align-items:center; gap:6px;
+}
+.tab:hover { color:var(--text2); }
+.tab.active { color:var(--acc2); border-bottom-color:var(--acc); }
+.tab-badge {
+  padding:1px 6px; border-radius:10px; font-size:9px;
+  background:var(--bg5); border:1px solid var(--border);
+}
+.tab.active .tab-badge { background:rgba(139,127,255,.15); border-color:rgba(139,127,255,.3); color:var(--acc2); }
+
+/* tab panes */
+.pane { flex:1; display:none; overflow:hidden; flex-direction:column; }
+.pane.active { display:flex; }
+
+/* input pane */
+.input-wrap {
+  flex:1; display:flex; flex-direction:column; overflow:hidden;
+}
+.input-hd {
+  padding:8px 16px; border-bottom:1px solid var(--border);
+  background:var(--bg3); flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.input-hd-left { display:flex; align-items:center; gap:10px; font-size:10px; color:var(--text2); }
+.fmt-chip {
+  padding:3px 10px; border-radius:20px; font-size:10px; font-weight:600;
+  border:1px solid var(--border); background:var(--bg5); color:var(--text3);
+}
+.fmt-chip.ok    { background:rgba(0,229,160,.1); border-color:rgba(0,229,160,.3); color:var(--green); }
+.fmt-chip.ai    { background:rgba(139,127,255,.12); border-color:rgba(139,127,255,.3); color:var(--acc2); }
+.fmt-chip.warn  { background:rgba(245,166,35,.1); border-color:rgba(245,166,35,.3); color:var(--amber); }
+
+.ai-bar {
+  padding:6px 16px;
+  background:rgba(139,127,255,.06); border-bottom:1px solid rgba(139,127,255,.15);
+  display:flex; align-items:center; gap:10px; flex-shrink:0;
+}
+.ai-bar-txt { flex:1; font-size:10px; color:var(--acc2); line-height:1.6; }
+.ai-bar-btn {
+  padding:5px 12px; border-radius:var(--r);
+  background:rgba(139,127,255,.15); border:1px solid rgba(139,127,255,.3);
+  color:var(--acc2); font-family:var(--mono); font-size:10px; font-weight:600;
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.ai-bar-btn:hover { background:rgba(139,127,255,.25); }
+.ai-bar-btn:disabled { opacity:.4; cursor:not-allowed; }
+
+textarea {
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--text); font-family:var(--mono); font-size:11.5px; line-height:1.9;
+  padding:14px 16px; resize:none; caret-color:var(--acc);
+}
+textarea::placeholder { color:var(--text3); }
+textarea::-webkit-scrollbar { width:3px; }
+textarea::-webkit-scrollbar-thumb { background:var(--border2); }
+
+/* table pane */
+.tbl-wrap { flex:1; overflow:auto; }
+.tbl-wrap::-webkit-scrollbar { width:4px; height:4px; }
+.tbl-wrap::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+table { width:100%; border-collapse:collapse; font-size:11px; }
+thead { position:sticky; top:0; z-index:5; background:var(--bg3); }
+th {
+  padding:8px 12px; text-align:left;
+  font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text3); border-bottom:1px solid var(--border); white-space:nowrap;
+}
+tr { border-bottom:1px solid rgba(34,34,56,.7); transition:background .1s; }
+tr:hover { background:rgba(255,255,255,.015); }
+td { padding:7px 12px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; }
+td.n { color:var(--text3); font-size:9px; width:28px; }
+td.v { color:var(--text); }
+td.dim { color:var(--text3); letter-spacing:.1em; }
+td.has { color:var(--green); font-size:10px; }
+td.missing { color:var(--text3); font-size:10px; }
+
+/* status tags */
+.stag { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:20px; font-size:9px; font-weight:600; }
+.stag.pending  { background:var(--bg5); color:var(--text3); }
+.stag.creating { background:rgba(245,166,35,.12); color:var(--amber); border:1px solid rgba(245,166,35,.2); }
+.stag.done     { background:rgba(0,229,160,.1); color:var(--green); border:1px solid rgba(0,229,160,.2); }
+.stag.error    { background:rgba(255,77,106,.1); color:var(--red); border:1px solid rgba(255,77,106,.2); }
+
+.spin { width:7px; height:7px; border:1.5px solid currentColor; border-top-color:transparent; border-radius:50%; animation:sp .6s linear infinite; }
+@keyframes sp { to { transform:rotate(360deg); } }
+
+/* empty */
+.empty {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:100%; gap:12px; color:var(--text3); text-align:center; padding:40px;
+}
+.empty-g { font-family:var(--sans); font-size:52px; font-weight:800; color:var(--acc); opacity:.1; line-height:1; }
+.empty p { font-size:12px; line-height:1.8; max-width:280px; }
+
+/* field detail row */
+.field-detail {
+  font-size:9px; max-width:80px; overflow:hidden; text-overflow:ellipsis;
+  color:var(--text3); font-style:italic;
+}
+
+/* modal */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:9999; }
+.modal { background:var(--bg2); border:1px solid var(--border2); border-radius:var(--r2); padding:22px; width:440px; display:flex; flex-direction:column; gap:14px; }
+.modal h3 { font-family:var(--sans); font-size:15px; font-weight:700; }
+.modal p { font-size:11px; color:var(--text2); line-height:1.7; }
+.modal input {
+  background:var(--bg4); border:1px solid var(--border); color:var(--text);
+  font-family:var(--mono); font-size:11px; padding:9px 12px; border-radius:var(--r);
+  outline:none; width:100%; transition:border-color .2s;
+}
+.modal input:focus { border-color:var(--acc); }
+.modal-btns { display:flex; gap:8px; justify-content:flex-end; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>✦ Claude AI Key</h3>
+    <p>Your key enables AI to automatically understand ANY format — even with cookies, tokens, 2FA, user-agent, proxy, and more. Stored only in your browser.</p>
+    <input type="password" id="key-inp" placeholder="sk-ant-api03-...">
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Skip</button>
+      <button class="btn-main" style="padding:7px 18px;font-size:11px;width:auto" onclick="saveKey()">Save & Enable AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">AP</div>
+    <div class="brand-name">Ads<b>Power</b> Creator <span class="brand-v">v3</span></div>
+  </div>
+  <div class="topbar-pills">
+    <div class="tpill"><div class="dot" id="ap-dot"></div><span id="ap-txt">AdsPower</span></div>
+    <div class="tpill" onclick="showModal()" style="cursor:pointer"><div class="dot" id="cl-dot"></div><span id="cl-txt">Claude AI</span></div>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- LEFT PANEL -->
+<div class="lpanel">
+  <div class="lpanel-scroll">
+
+    <!-- Settings -->
+    <div class="section">
+      <div class="section-hd">Settings</div>
+      <div class="settings">
+        <div class="f2">
+          <div class="f"><label>AP URL</label><input id="ap-url" value="http://local.adspower.net:50325"></div>
+          <div class="f"><label>Group ID</label><input id="grp" value="0"></div>
+        </div>
+        <div class="f"><label>Default Proxy (fallback)</label><input id="def-proxy" placeholder="http://user:pass@ip:port"></div>
+        <div class="f2">
+          <div class="f"><label>Delay (ms)</label><input type="number" id="delay" value="600" min="100"></div>
+          <div class="f"><label>Name Prefix</label><input id="prefix" value="FB_"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detected Fields -->
+    <div class="section">
+      <div class="section-hd">
+        Detected Fields
+        <span class="section-hd-action" onclick="triggerAI()">✦ AI Re-analyze</span>
+      </div>
+      <div class="fields-detected" id="field-list">
+        <div style="font-size:10px;color:var(--text3);text-align:center;padding:10px 0">Paste data to see fields</div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="section">
+      <div class="section-hd">Actions</div>
+      <div class="actions">
+        <button class="btn-main" id="launch-btn" onclick="launch()" disabled>▶ Launch All</button>
+        <div class="btn-row">
+          <button class="btn green" onclick="doReparse()">↻ Re-parse</button>
+          <button class="btn red" onclick="clearAll()">✕ Clear</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="exportCSV()">↓ Export CSV</button>
+          <button class="btn" onclick="retryFailed()">↺ Retry Failed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="section">
+      <div class="section-hd">Progress</div>
+      <div class="stats-grid">
+        <div class="sc"><div class="sc-n" id="s-t" style="color:var(--text)">0</div><div class="sc-l">Total</div></div>
+        <div class="sc"><div class="sc-n" id="s-d" style="color:var(--green)">0</div><div class="sc-l">Done</div></div>
+        <div class="sc"><div class="sc-n" id="s-f" style="color:var(--red)">0</div><div class="sc-l">Fail</div></div>
+        <div class="sc"><div class="sc-n" id="s-p" style="color:var(--text2)">0</div><div class="sc-l">Pending</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Log -->
+  <div class="log-wrap">
+    <div class="section-hd" style="padding:7px 12px">Activity Log</div>
+    <div class="log-inner" id="log"></div>
+  </div>
+</div>
+
+<!-- RIGHT CONTENT -->
+<div class="rcontent">
+  <div class="prog-bar"><div class="prog-fill" id="prog"></div></div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('input',this)">
+      📋 Paste Input <span class="tab-badge" id="cnt-badge">0</span>
+    </div>
+    <div class="tab" onclick="switchTab('table',this)">
+      📊 Preview Table <span class="tab-badge" id="tbl-badge">0</span>
+    </div>
+  </div>
+
+  <!-- INPUT PANE -->
+  <div class="pane active" id="pane-input">
+    <div class="input-wrap">
+      <div class="input-hd">
+        <div class="input-hd-left">
+          <span>Format:</span>
+          <span class="fmt-chip" id="fmt-chip">Waiting for data...</span>
+          <span style="color:var(--text3)">|</span>
+          <span id="sep-show" style="color:var(--text2);font-size:10px"></span>
+        </div>
+        <span id="field-count-chip" style="font-size:10px;color:var(--text3)"></span>
+      </div>
+
+      <div class="ai-bar" id="ai-bar" style="display:none">
+        <div class="ai-bar-txt" id="ai-bar-txt">✦ AI detected your format</div>
+        <button class="ai-bar-btn" id="ai-bar-btn" onclick="triggerAI()" disabled>✦ Re-analyze</button>
+      </div>
+
+      <textarea id="raw" placeholder="Paste ANY format — AI figures it out automatically!
+
+All these work:
+login:pass|mail:mailpass
+login:pass:mail:mailpass:cookie_string
+login:pass|mail:mailpass|token:abc123|proxy:http://...
+login;pass;mail;mailpass;useragent_string
+mail,pass,login,fbpass,2fa_secret
+login:pass:mail:mailpass:2fa:token:cookie:useragent:proxy
+
+Fields auto-detected: login, password, email, email_pass,
+cookie, token, 2FA, user-agent, proxy — in ANY order!"></textarea>
+    </div>
+  </div>
+
+  <!-- TABLE PANE -->
+  <div class="pane" id="pane-table">
+    <div class="tbl-wrap" id="tbl-wrap">
+      <div class="empty" id="empty-st">
+        <div class="empty-g">{ }</div>
+        <p>Paste accounts in the Input tab. AI will detect cookies, tokens, 2FA keys, proxies and all other fields automatically.</p>
+      </div>
+      <table id="tbl" style="display:none">
+        <thead id="thead"><tr></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /rcontent -->
+</div><!-- /body -->
+</div><!-- /app -->
+
+<script>
+'use strict';
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let accounts   = [];
+let schema     = null;   // AI-determined schema
+let isRunning  = false;
+let claudeKey  = localStorage.getItem('ck') || '';
+
+// All possible fields — required vs optional
+const CORE_FIELDS = [
+  { key:'fb_login',    label:'FB Login',   icon:'👤', required:true  },
+  { key:'fb_pass',     label:'FB Pass',    icon:'🔑', required:true  },
+  { key:'email',       label:'Email',      icon:'📧', required:false },
+  { key:'email_pass',  label:'Email Pass', icon:'📧', required:false },
+];
+const OPT_FIELDS = [
+  { key:'cookie',      label:'Cookie',     icon:'🍪' },
+  { key:'token',       label:'Token',      icon:'🎟' },
+  { key:'two_fa',      label:'2FA Key',    icon:'🔐' },
+  { key:'user_agent',  label:'User-Agent', icon:'🖥' },
+  { key:'proxy',       label:'Proxy',      icon:'🌐' },
+];
+const ALL_FIELDS = [...CORE_FIELDS.map(f=>({...f,optional:false})), ...OPT_FIELDS.map(f=>({...f,required:false,optional:true}))];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CONNECTIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function checkAP() {
+  const url = document.getElementById('ap-url').value;
+  try {
+    const r = await fetch(`${url}/status`,{ signal:AbortSignal.timeout(3000) });
+    const d = await r.json();
+    d.code===0 ? apOn() : apOff();
+  } catch { apOff(); }
+}
+const apOn  = () => { g('ap-dot').className='dot ok';  g('ap-txt').textContent='AdsPower ✓'; };
+const apOff = () => { g('ap-dot').className='dot err'; g('ap-txt').textContent='AdsPower offline'; };
+
+function updateClaudeDot() {
+  if (claudeKey) {
+    g('cl-dot').className='dot ok';
+    g('cl-txt').textContent='Claude AI ✓';
+    const btn = g('ai-bar-btn'); if(btn) btn.disabled=false;
+  } else {
+    g('cl-dot').className='dot';
+    g('cl-txt').textContent='Claude AI (setup)';
+    const btn = g('ai-bar-btn'); if(btn) btn.disabled=true;
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const showModal  = () => { g('overlay').style.display='flex'; g('key-inp').value=claudeKey; };
+const closeModal = () => { g('overlay').style.display='none'; };
+function saveKey() {
+  claudeKey = g('key-inp').value.trim();
+  localStorage.setItem('ck', claudeKey);
+  closeModal(); updateClaudeDot();
+  if (claudeKey) log('ai','Claude AI key saved ✓');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HEURISTIC SEPARATOR DETECTION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function detectSep(lines) {
+  const seps = ['|',';','\t',',',' '];
+  const sample = lines.slice(0,5);
+  // Pipe strongest signal
+  if (sample.every(l=>l.includes('|'))) return '|';
+  // Check consistency
+  for (const s of seps) {
+    const counts = sample.map(l=>l.split(s).length-1);
+    const consistent = counts.every(c=>c===counts[0]&&c>=2);
+    if (consistent) return s;
+  }
+  // Colon fallback
+  return ':';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SMART HEURISTIC SCHEMA (no AI)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function heuristicSchema(lines, sep) {
+  // Flatten a line to parts
+  function flatten(line) {
+    if (sep === '|') {
+      return line.split('|').flatMap(seg => {
+        const p = seg.trim().split(':');
+        // Check if this segment has key:value pattern (like "token:abc123")
+        if (p.length === 2 && p[0].match(/^[a-zA-Z_]+$/)) return [p[0]+':'+p[1]]; // keep as kv
+        return p;
+      });
+    }
+    return line.split(sep);
+  }
+
+  // Check if a value looks like a specific field type
+  const is = {
+    email:     v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    proxy:     v => /^https?:\/\//i.test(v) || /^socks5?:\/\//i.test(v) || /^\d+\.\d+\.\d+\.\d+:\d+/.test(v),
+    cookie:    v => v.length > 80 && (v.includes(';') || v.includes('xs=') || v.includes('c_user=')),
+    token:     v => /^EAAB/.test(v) || v.length > 50 && /^[A-Za-z0-9+/=_-]+$/.test(v) && !v.includes('@'),
+    two_fa:    v => /^[A-Z2-7]{16,32}$/.test(v) || /^\d{6}$/.test(v),
+    ua:        v => v.includes('Mozilla') || v.includes('Chrome') || v.includes('Firefox'),
+    kv_key:    v => /^(token|cookie|proxy|2fa|ua|useragent|user_agent|mail|email|pass|password|login|username)$/i.test(v),
+  };
+
+  // Analyze sample lines
+  const sampleLines = lines.slice(0,5);
+  const allParts = sampleLines.map(l => flatten(l));
+  const maxCols = Math.max(...allParts.map(p=>p.length));
+
+  let fieldMap = {};
+  let detectedFields = [];
+
+  // Check for key:value pairs (pipe-separated key:val format)
+  const firstFlat = allParts[0] || [];
+  const isKVFormat = firstFlat.some(p => {
+    const [k,v] = p.split(':');
+    return k && v && is.kv_key(k);
+  });
+
+  if (isKVFormat && sep === '|') {
+    // Format: key:value|key:value|...
+    fieldMap = { type:'kv', sep };
+    detectedFields = ['kv_pairs'];
+    return { type:'kv', sep, fieldMap };
+  }
+
+  // Column-based detection
+  const colTypes = {};
+  for (let col = 0; col < maxCols; col++) {
+    const vals = allParts.map(p=>p[col]||'').filter(v=>v.length>0);
+    const scores = {};
+    for (const [type, fn] of Object.entries(is)) {
+      if (type === 'kv_key') continue;
+      scores[type] = vals.filter(fn).length / vals.length;
+    }
+    const best = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+    colTypes[col] = best && best[1] > 0.4 ? best[0] : 'unknown';
+  }
+
+  // Build mapping
+  const mapping = {};
+  const used = new Set();
+
+  // Strong type assignments
+  for (const [col, type] of Object.entries(colTypes)) {
+    const c = parseInt(col);
+    if (type === 'email' && !used.has('email'))       { mapping.email=c; used.add('email'); }
+    if (type === 'proxy' && !used.has('proxy'))        { mapping.proxy=c; used.add('proxy'); }
+    if (type === 'cookie' && !used.has('cookie'))      { mapping.cookie=c; used.add('cookie'); }
+    if (type === 'token' && !used.has('token'))        { mapping.token=c; used.add('token'); }
+    if (type === 'two_fa' && !used.has('two_fa'))      { mapping.two_fa=c; used.add('two_fa'); }
+    if (type === 'ua' && !used.has('user_agent'))      { mapping.user_agent=c; used.add('user_agent'); }
+  }
+
+  // Remaining unknown cols → assign login/pass/email_pass in order
+  const unknownCols = Object.entries(colTypes)
+    .filter(([c,t]) => t==='unknown' && !Object.values(mapping).includes(parseInt(c)))
+    .map(([c]) => parseInt(c))
+    .sort((a,b)=>a-b);
+
+  const emailIdx = mapping.email;
+  const remaining = unknownCols.filter(c => c !== emailIdx);
+
+  // Common patterns
+  if (remaining.length >= 2 && emailIdx !== undefined) {
+    // Has email — login+pass are the other two unknown
+    const before = remaining.filter(c=>c<emailIdx);
+    const after  = remaining.filter(c=>c>emailIdx);
+    if (before.length >= 2) { mapping.fb_login=before[0]; mapping.fb_pass=before[1]; }
+    else if (before.length === 1) {
+      mapping.fb_login=before[0];
+      if (after.length >= 1 && !mapping.email_pass) mapping.email_pass=after[0];
+    }
+    if (after.length >= 1 && !mapping.email_pass) mapping.email_pass=after[0];
+  } else if (remaining.length >= 1 && emailIdx === undefined) {
+    // No email — assume login, pass, email, email_pass order from unknowns
+    if (remaining[0]!==undefined) mapping.fb_login=remaining[0];
+    if (remaining[1]!==undefined) mapping.fb_pass=remaining[1];
+    if (remaining[2]!==undefined) mapping.email=remaining[2];
+    if (remaining[3]!==undefined) mapping.email_pass=remaining[3];
+  }
+
+  // Sample values for each mapped field
+  const sampleVals = {};
+  for (const [field, col] of Object.entries(mapping)) {
+    sampleVals[field] = (allParts[0]||[])[col] || '';
+  }
+
+  return {
+    type: 'columnar',
+    sep,
+    mapping,
+    sampleVals,
+    colTypes,
+    totalCols: maxCols,
+  };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AI SCHEMA DETECTION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function aiDetectSchema(lines) {
+  if (!claudeKey) { showModal(); return null; }
+
+  const sample = lines.slice(0,6).join('\n');
+  log('ai','Sending to Claude for deep analysis...');
+
+  const prompt = `You are analyzing account data files for a Facebook advertising tool. Detect the exact format.
+
+SAMPLE LINES:
+${sample}
+
+Analyze carefully and return ONLY valid JSON (no markdown, no explanation):
+{
+  "separator": "primary_sep_char",
+  "format_description": "brief human description of the format",
+  "type": "columnar OR kv_pipe",
+  "mapping": {
+    "fb_login": <col_index_or_null>,
+    "fb_pass": <col_index_or_null>,
+    "email": <col_index_or_null>,
+    "email_pass": <col_index_or_null>,
+    "cookie": <col_index_or_null>,
+    "token": <col_index_or_null>,
+    "two_fa": <col_index_or_null>,
+    "user_agent": <col_index_or_null>,
+    "proxy": <col_index_or_null>
+  },
+  "detected_optional": ["list","of","optional","field","keys","present"],
+  "notes": "any unusual things about this format"
+}
+
+Rules:
+- If type is "kv_pipe", it means segments are like key:value separated by pipes. Set mapping values to null and list field keys in detected_optional.
+- If a field is not present, use null (not -1).
+- separator must be the raw character. Use "\\t" for tab.
+- For columnar: after splitting by separator, col index is 0-based.
+- Cookie strings are very long (>80 chars), may contain semicolons.
+- Tokens often start with EAAB or are long base64 strings.
+- 2FA is usually a 16-32 char base32 string or 6-digit code.
+- User-agent contains "Mozilla" or "Chrome" etc.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': claudeKey,
+        'anthropic-version':'2023-06-01'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const txt = data.content[0].text.trim();
+    const json = JSON.parse(txt);
+
+    // Normalize: convert null to undefined, string indices to int
+    const m = {};
+    for (const [k,v] of Object.entries(json.mapping||{})) {
+      m[k] = v !== null && v !== undefined ? parseInt(v) : undefined;
+    }
+    json.mapping = m;
+
+    log('ai', `AI: ${json.format_description}`);
+    if (json.notes) log('ai', `Note: ${json.notes}`);
+    return json;
+  } catch(e) {
+    log('err',`AI error: ${e.message}`);
+    return null;
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PARSE SINGLE LINE WITH SCHEMA
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function parseLine(line, s) {
+  const acc = { status:'pending', profile_id:null };
+  const sep = s.sep;
+
+  if (s.type === 'kv_pipe') {
+    // key:value|key:value format
+    const pairs = line.split('|').map(p=>p.trim());
+    for (const pair of pairs) {
+      const idx = pair.indexOf(':');
+      if (idx < 0) continue;
+      const k = pair.substring(0,idx).trim().toLowerCase().replace(/[-\s]/g,'_');
+      const v = pair.substring(idx+1).trim();
+      const keyMap = {
+        login:'fb_login', username:'fb_login', user:'fb_login',
+        pass:'fb_pass', password:'fb_pass', fb_pass:'fb_pass',
+        mail:'email', email:'email',
+        mail_pass:'email_pass', mailpass:'email_pass', email_pass:'email_pass',
+        cookie:'cookie', cookies:'cookie',
+        token:'token',
+        '2fa':'two_fa', two_fa:'two_fa', totp:'two_fa',
+        ua:'user_agent', useragent:'user_agent', user_agent:'user_agent',
+        proxy:'proxy',
+      };
+      const mapped = keyMap[k] || k;
+      acc[mapped] = v;
+    }
+    return acc;
+  }
+
+  // Columnar
+  let parts;
+  if (sep === '|') {
+    parts = line.split('|').flatMap(seg => seg.trim().split(':').length > 1 && !seg.includes('@') && !seg.includes('http') ? seg.trim().split(':') : [seg.trim()]);
+    // Actually do a smarter flatten for pipe
+    parts = [];
+    for (const seg of line.split('|')) {
+      const t = seg.trim();
+      // If segment has exactly 1 colon and left side is short keyword → keep as one value or split
+      const colonIdx = t.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 15 && /^[a-zA-Z_]+$/.test(t.substring(0,colonIdx))) {
+        // key:value pair inside pipe — split
+        parts.push(t.substring(0,colonIdx), t.substring(colonIdx+1));
+      } else {
+        // Regular segment (like an email with @)
+        if (t.split(':').length === 2 && t.includes('@')) {
+          parts.push(...t.split(':'));
+        } else {
+          parts.push(t);
+        }
+      }
+    }
+  } else {
+    parts = line.split(sep);
+  }
+
+  const m = s.mapping || {};
+  const get = (key) => {
+    const idx = m[key];
+    return idx !== undefined && idx !== null && idx >= 0 ? (parts[idx]||'').trim() : undefined;
+  };
+
+  for (const f of ALL_FIELDS) {
+    const val = get(f.key);
+    if (val) acc[f.key] = val;
+  }
+
+  return acc;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MAIN PARSE FLOW
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function doReparse(useAI=false) {
+  const raw = g('raw').value.trim();
+  if (!raw) return;
+
+  const lines = raw.split('\n').filter(l=>l.trim());
+  const sep = detectSep(lines);
+
+  if (useAI && claudeKey) {
+    const aiSchema = await aiDetectSchema(lines);
+    if (aiSchema) {
+      schema = { ...aiSchema, sep: aiSchema.separator === '\\t' ? '\t' : aiSchema.separator };
+      // Show AI bar
+      g('ai-bar').style.display='flex';
+      g('ai-bar-txt').textContent = `✦ AI: ${aiSchema.format_description}`;
+      const chip = g('fmt-chip');
+      chip.textContent = 'AI Detected';
+      chip.className = 'fmt-chip ai';
+    } else {
+      // Fallback to heuristic
+      schema = heuristicSchema(lines, sep);
+    }
+  } else {
+    schema = heuristicSchema(lines, sep);
+    const chip = g('fmt-chip');
+    chip.className = 'fmt-chip ok';
+  }
+
+  applySchema(lines);
+}
+
+function applySchema(lines) {
+  if (!schema || !lines) return;
+
+  accounts = [];
+  let skipped = 0;
+
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const acc = parseLine(line, schema);
+    if (acc.fb_login || acc.email || acc.cookie || acc.token) {
+      accounts.push(acc);
+    } else skipped++;
+  }
+
+  // Detect which optional fields are present across data
+  const presentFields = {};
+  for (const f of ALL_FIELDS) {
+    presentFields[f.key] = accounts.some(a => a[f.key]);
+  }
+
+  // Update format chip
+  const sepLabel = schema.sep==='\t'?'TAB':schema.sep==='|'?'PIPE':schema.sep==='':' ':'COLON':schema.sep;
+  const chip = g('fmt-chip');
+  if (chip.className.indexOf('ai') < 0) {
+    chip.textContent = `${accounts.length} rows · sep "${sepLabel === undefined ? schema.sep : sepLabel}"`;
+    chip.className = 'fmt-chip ok';
+  }
+
+  g('sep-show').textContent = `${accounts.length} accounts · ${Object.values(presentFields).filter(Boolean).length} field types`;
+  g('field-count-chip').textContent = '';
+
+  // Update field presence panel
+  renderFieldList(presentFields);
+
+  // Render table with dynamic columns
+  renderTable(presentFields);
+  updateStats();
+
+  const btn = g('launch-btn');
+  btn.disabled = accounts.length === 0;
+  btn.textContent = `▶ Launch ${accounts.length}`;
+
+  g('cnt-badge').textContent = accounts.length;
+  g('tbl-badge').textContent = accounts.length;
+
+  if (skipped) log('wrn',`Skipped ${skipped} unparseable lines`);
+  log('inf',`Parsed ${accounts.length} accounts with ${Object.values(presentFields).filter(Boolean).length} field types`);
+
+  // Auto-switch to table tab if has data
+  if (accounts.length > 0) {
+    const tablTab = document.querySelectorAll('.tab')[1];
+    if (!tablTab.classList.contains('active')) {
+      // don't auto-switch, let user do it
+    }
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FIELD PRESENCE LIST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderFieldList(presentFields) {
+  const container = g('field-list');
+  container.innerHTML = '';
+
+  for (const field of ALL_FIELDS) {
+    const present = presentFields[field.key];
+    const isOpt = field.optional;
+
+    const row = document.createElement('div');
+    row.className = `field-row ${present ? (isOpt ? 'optional-present' : 'present') : 'absent'}`;
+
+    const sampleAcc = accounts.find(a=>a[field.key]);
+    const sampleVal = sampleAcc ? sampleAcc[field.key] : '';
+    const preview = sampleVal ? (sampleVal.length > 18 ? sampleVal.substring(0,15)+'…' : sampleVal) : '';
+
+    row.innerHTML = `
+      <div>
+        <div class="field-name">
+          <span class="ficon">${field.icon}</span>
+          ${field.label}
+          ${isOpt ? `<span style="font-size:8px;color:var(--text3)">(optional)</span>` : ''}
+        </div>
+        ${preview ? `<div class="field-detail">${esc(preview)}</div>` : ''}
+      </div>
+      <span class="field-badge ${present ? (isOpt?'optional':'yes') : 'no'}">${present ? (isOpt?'Found':'Found') : 'Missing'}</span>
+    `;
+    container.appendChild(row);
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TABLE RENDER (dynamic columns)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderTable(presentFields) {
+  if (accounts.length === 0) {
+    g('empty-st').style.display = 'flex';
+    g('tbl').style.display = 'none';
+    return;
+  }
+  g('empty-st').style.display = 'none';
+  g('tbl').style.display = 'table';
+
+  // Build columns: always show core, show optional only if present
+  const cols = ['#', ...CORE_FIELDS.map(f=>f.key), ...OPT_FIELDS.filter(f=>presentFields[f.key]).map(f=>f.key), 'proxy_col', 'status'];
+  const colLabels = {
+    '#':'#', fb_login:'FB Login', fb_pass:'Password', email:'Email', email_pass:'Email Pass',
+    cookie:'Cookie', token:'Token', two_fa:'2FA', user_agent:'User-Agent', proxy:'Proxy',
+    proxy_col:'Proxy', status:'Status'
+  };
+
+  // Build header
+  const thead = g('thead');
+  thead.innerHTML = '';
+  const hr = document.createElement('tr');
+  for (const col of cols) {
+    const th = document.createElement('th');
+    th.textContent = colLabels[col] || col;
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+
+  // Build rows
+  const tbody = g('tbody');
+  tbody.innerHTML = '';
+  const defProxy = g('def-proxy').value;
+
+  accounts.forEach((acc, i) => {
+    const tr = document.createElement('tr');
+    tr.id = `row-${i}`;
+
+    for (const col of cols) {
+      const td = document.createElement('td');
+
+      if (col === '#') {
+        td.className = 'n'; td.textContent = i+1;
+
+      } else if (col === 'fb_login') {
+        td.className = 'v'; td.textContent = acc.fb_login || '—';
+
+      } else if (col === 'fb_pass') {
+        td.className = 'dim'; td.textContent = acc.fb_pass ? '••••••' : '—';
+
+      } else if (col === 'email') {
+        td.className = 'v'; td.textContent = acc.email || '—';
+
+      } else if (col === 'email_pass') {
+        td.className = 'dim'; td.textContent = acc.email_pass ? '••••' : '—';
+
+      } else if (col === 'cookie') {
+        td.className = acc.cookie ? 'has' : 'missing';
+        td.textContent = acc.cookie ? `✓ ${acc.cookie.length}c` : '—';
+
+      } else if (col === 'token') {
+        td.className = acc.token ? 'has' : 'missing';
+        td.textContent = acc.token ? `✓ ${acc.token.substring(0,8)}…` : '—';
+
+      } else if (col === 'two_fa') {
+        td.className = acc.two_fa ? 'has' : 'missing';
+        td.textContent = acc.two_fa || '—';
+
+      } else if (col === 'user_agent') {
+        td.className = acc.user_agent ? 'has' : 'missing';
+        td.textContent = acc.user_agent ? '✓ UA' : '—';
+
+      } else if (col === 'proxy_col') {
+        td.style.cssText = 'max-width:160px;padding:5px 12px';
+        td.innerHTML = `<input id="px-${i}" value="${esc(acc.proxy||defProxy||'')}" placeholder="proxy…" style="background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:10px;padding:2px 4px;width:100%;outline:none;transition:border-color .15s" onfocus="this.style.borderBottomColor='var(--acc)'" onblur="this.style.borderBottomColor='var(--border)'">`;
+
+      } else if (col === 'status') {
+        td.id = `st-${i}`;
+        td.innerHTML = stag('pending');
+      }
+
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+const stag = s => ({
+  pending:  `<span class="stag pending">Pending</span>`,
+  creating: `<span class="stag creating"><div class="spin"></div> Creating</span>`,
+  done:     `<span class="stag done">✓ Created</span>`,
+  error:    `<span class="stag error">✗ Failed</span>`,
+}[s] || '');
+
+function setStatus(i,s) {
+  accounts[i].status=s;
+  const el=g(`st-${i}`); if(el) el.innerHTML=stag(s);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LAUNCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function launch() {
+  if (isRunning || accounts.length===0) return;
+  isRunning = true;
+
+  // Switch to table tab
+  switchTab('table', document.querySelectorAll('.tab')[1]);
+
+  const btn = g('launch-btn');
+  btn.disabled=true; btn.textContent='⏳ Running...';
+
+  const apUrl   = g('ap-url').value;
+  const groupId = g('grp').value||'0';
+  const delay   = parseInt(g('delay').value)||600;
+  const prefix  = g('prefix').value||'FB_';
+  const defProxy= g('def-proxy').value;
+
+  let done=0,err=0;
+  log('inf',`Starting ${accounts.length} profiles...`);
+
+  for (let i=0;i<accounts.length;i++) {
+    const acc = accounts[i];
+    if (acc.status==='done') { done++; continue; }
+
+    setStatus(i,'creating');
+    g(`row-${i}`)?.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+    const proxyStr = g(`px-${i}`)?.value || acc.proxy || defProxy || '';
+    const proxyCfg = parseProxy(proxyStr);
+
+    // Build payload — include all available fields
+    const payload = {
+      name:          `${prefix}${acc.fb_login||i}_${Date.now()}`,
+      group_id:      groupId,
+      domain_name:   'facebook.com',
+      open_urls:     ['https://www.facebook.com'],
+      username:      acc.fb_login || '',
+      password:      acc.fb_pass  || '',
+      fakey:         acc.two_fa   || '',
+      cookie:        acc.cookie   || '',
+      ignore_cookie_error: acc.cookie ? '1' : '0',
+      user_proxy_config: proxyCfg,
+      fingerprint_config: buildFingerprint(acc),
+      sys_app_cate_id: '0',
+    };
+
+    // Add token if present (as custom note/tag)
+    if (acc.token) payload.token = acc.token;
+
+    try {
+      const resp = await fetch(`${apUrl}/api/v1/user/create`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload),
+        signal:AbortSignal.timeout(12000)
+      });
+      const d = await resp.json();
+
+      if (d.code===0) {
+        accounts[i].profile_id = d.data?.id;
+        setStatus(i,'done'); done++;
+        const extras = [acc.cookie?'🍪cookie':'', acc.token?'🎟token':'', acc.two_fa?'🔐2fa':''].filter(Boolean).join(' ');
+        log('ok',`[${i+1}] ✓ ${acc.fb_login||acc.email} → ID:${d.data?.id} ${extras}`);
+      } else {
+        setStatus(i,'error'); err++;
+        log('err',`[${i+1}] ✗ ${acc.fb_login||acc.email} → ${d.msg}`);
+      }
+    } catch(e) {
+      setStatus(i,'error'); err++;
+      log('err',`[${i+1}] ✗ ${acc.fb_login||acc.email} → ${e.message}`);
+    }
+
+    updateStats();
+    g('prog').style.width = Math.round(((i+1)/accounts.length)*100)+'%';
+    if (i<accounts.length-1) await sleep(delay);
+  }
+
+  isRunning=false;
+  btn.disabled=false;
+  btn.textContent=`▶ Launch ${accounts.length}`;
+  log('inf',`Completed. Created:${done} Failed:${err}`);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FINGERPRINT BUILDER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function buildFingerprint(acc) {
+  const cfg = {
+    automatic_timezone: '1',
+    language: ['en-US','en'],
+    ua: acc.user_agent || '',
+    screen_resolution: '1920_1080',
+    canvas: '1',
+    webgl: '1',
+    hardware_concurrency: '4',
+    device_memory: '8',
+    fonts: ['random'],
+  };
+  return cfg;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PROXY PARSER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function parseProxy(str) {
+  const none = {proxy_soft:'no_proxy',proxy_type:'noproxy',proxy_host:'',proxy_port:'',proxy_user:'',proxy_password:''};
+  if (!str||!str.trim()) return none;
+  try {
+    let type='http',host='',port='',user='',pass='';
+    if (str.includes('://')) {
+      const u=new URL(str);
+      type=u.protocol.replace(':',''); host=u.hostname; port=u.port; user=u.username; pass=u.password;
+    } else {
+      const p=str.split(':'); host=p[0]; port=p[1]; user=p[2]||''; pass=p[3]||'';
+    }
+    return {proxy_soft:'other',proxy_type:type,proxy_host:host,proxy_port:port,proxy_user:user,proxy_password:pass};
+  } catch { return none; }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function updateStats() {
+  g('s-t').textContent = accounts.length;
+  g('s-d').textContent = accounts.filter(a=>a.status==='done').length;
+  g('s-f').textContent = accounts.filter(a=>a.status==='error').length;
+  g('s-p').textContent = accounts.filter(a=>a.status==='pending').length;
+}
+
+function retryFailed() {
+  accounts.filter(a=>a.status==='error').forEach(a=>a.status='pending');
+  renderTable(getPresent()); updateStats();
+  if (!isRunning) launch();
+}
+
+function getPresent() {
+  const pf={};
+  for (const f of ALL_FIELDS) pf[f.key]=accounts.some(a=>a[f.key]);
+  return pf;
+}
+
+function exportCSV() {
+  if (!accounts.length) return;
+  const fields = ALL_FIELDS.filter(f=>accounts.some(a=>a[f.key]));
+  const header = fields.map(f=>f.label).concat(['Profile ID','Status']).join(',');
+  const rows = accounts.map(a => {
+    const vals = fields.map(f=>`"${(a[f.key]||'').replace(/"/g,'""')}"`);
+    vals.push(`"${a.profile_id||''}"`, `"${a.status}"`);
+    return vals.join(',');
+  });
+  const csv = [header,...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `adspower_accounts_${Date.now()}.csv`;
+  a.click();
+  log('inf','Exported CSV');
+}
+
+function clearAll() {
+  accounts=[]; schema=null;
+  g('raw').value='';
+  g('empty-st').style.display='flex';
+  g('tbl').style.display='none';
+  g('tbody').innerHTML='';
+  g('fmt-chip').textContent='Waiting...';
+  g('fmt-chip').className='fmt-chip';
+  g('sep-show').textContent='';
+  g('prog').style.width='0%';
+  g('cnt-badge').textContent='0';
+  g('tbl-badge').textContent='0';
+  g('launch-btn').disabled=true;
+  g('launch-btn').textContent='▶ Launch All';
+  g('ai-bar').style.display='none';
+  g('field-list').innerHTML='<div style="font-size:10px;color:var(--text3);text-align:center;padding:10px 0">Paste data to see fields</div>';
+  updateStats();
+  log('inf','Cleared');
+}
+
+function triggerAI() { doReparse(true); }
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  g(`pane-${name}`).classList.add('active');
+}
+
+function log(type, msg) {
+  const area=g('log');
+  const d=document.createElement('div');
+  d.className=`ll ${type}`;
+  const now=new Date();
+  const ts=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  d.innerHTML=`<span class="lt">${ts}</span><span class="lm">${esc(msg)}</span>`;
+  area.appendChild(d);
+  area.scrollTop=area.scrollHeight;
+}
+
+const g    = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc  = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+document.addEventListener('DOMContentLoaded', () => {
+  updateClaudeDot();
+  checkAP();
+  setInterval(checkAP,10000);
+
+  if (!claudeKey) setTimeout(showModal,1200);
+
+  // Auto-parse on paste
+  g('raw').addEventListener('paste', () => {
+    schema=null;
+    setTimeout(()=>doReparse(!!claudeKey), 80);
+  });
+
+  // Manual re-parse on edit stop
+  let debounce;
+  g('raw').addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(()=>{ if(g('raw').value.trim()) doReparse(false); },800);
+  });
+
+  log('inf','AdsPower Creator v3 ready');
+  log('inf','Supports: login, pass, email, email_pass, cookie, token, 2FA, user-agent, proxy');
+  if (claudeKey) log('ai','Claude AI active — paste any format for instant detection');
+});
+</script>
+</body>
+</html>
